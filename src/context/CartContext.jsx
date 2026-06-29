@@ -1,65 +1,62 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { cartController } from '../api/index.js';
+import { CART_CONFIG } from '../api/constants.js';
 
 const CartContext = createContext();
 
 export const CartProvider = ({ children }) => {
   const [cartItems, setCartItems] = useState(() => {
-    const saved = localStorage.getItem('core_tech_cart');
+    const saved = localStorage.getItem(CART_CONFIG.STORAGE_KEY);
     return saved ? JSON.parse(saved) : [];
   });
   const [isCartOpen, setIsCartOpen] = useState(false);
 
   useEffect(() => {
-    localStorage.setItem('core_tech_cart', JSON.stringify(cartItems));
+    localStorage.setItem(CART_CONFIG.STORAGE_KEY, JSON.stringify(cartItems));
   }, [cartItems]);
 
   const addToCart = (item) => {
-    setCartItems((prevItems) => {
-      // Check if it's a workstation or laptop with specific specs
-      const isCustom = item.type === 'workstation' || item.type === 'laptop';
-      
-      const existingItemIndex = prevItems.findIndex((i) => {
-        if (i.id === item.id) return true;
-        // If same product, check if custom specs match
-        if (isCustom && i.name === item.name) {
-          return JSON.stringify(i.specs) === JSON.stringify(item.specs);
+    try {
+      const cartItem = cartController.addToCart(item);
+      setCartItems((prevItems) => {
+        const isCustom = item.type === 'workstation' || item.type === 'laptop';
+
+        // Check for existing identical item
+        const existingItemIndex = prevItems.findIndex((i) => {
+          if (i.id === item.id) return true;
+          if (isCustom && i.name === item.name) {
+            return JSON.stringify(i.specs) === JSON.stringify(item.specs);
+          }
+          return false;
+        });
+
+        // If item already exists, increase quantity
+        if (existingItemIndex > -1) {
+          const newItems = [...prevItems];
+          newItems[existingItemIndex].quantity += cartItem.quantity;
+          return newItems;
         }
-        return false;
+
+        return [...prevItems, cartItem];
       });
-
-      if (existingItemIndex > -1) {
-        const newItems = [...prevItems];
-        newItems[existingItemIndex].quantity += item.quantity || 1;
-        return newItems;
-      }
-
-      // Generate a unique ID for custom products if they don't have one
-      const finalId = isCustom ? `${item.id || item.name.toLowerCase().replace(/\s+/g, '-')}-${Date.now()}` : item.id;
-      
-      return [...prevItems, { ...item, id: finalId, quantity: item.quantity || 1 }];
-    });
+    } catch (error) {
+      console.error('Failed to add item to cart:', error.message);
+    }
   };
 
   const removeFromCart = (id) => {
-    setCartItems((prevItems) => prevItems.filter((item) => item.id !== id));
+    setCartItems((prevItems) => cartController.removeFromCart(prevItems, id));
   };
 
   const updateQuantity = (id, quantity) => {
-    if (quantity <= 0) {
-      removeFromCart(id);
-      return;
-    }
-    setCartItems((prevItems) =>
-      prevItems.map((item) => (item.id === id ? { ...item, quantity } : item))
-    );
+    setCartItems((prevItems) => cartController.updateQuantity(prevItems, id, quantity));
   };
 
   const clearCart = () => {
     setCartItems([]);
   };
 
-  const cartCount = cartItems.reduce((total, item) => total + item.quantity, 0);
-  const cartSubtotal = cartItems.reduce((total, item) => total + item.price * item.quantity, 0);
+  const cartSummary = cartController.getCartSummary(cartItems);
 
   return (
     <CartContext.Provider
@@ -71,8 +68,9 @@ export const CartProvider = ({ children }) => {
         removeFromCart,
         updateQuantity,
         clearCart,
-        cartCount,
-        cartSubtotal,
+        cartCount: cartSummary.itemCount,
+        cartSubtotal: cartSummary.subtotal,
+        cartSummary,
       }}
     >
       {children}

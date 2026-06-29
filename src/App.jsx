@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { CartProvider } from './context/CartContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { AdminProvider } from './admin/context/AdminContext';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import Home from './pages/Home';
@@ -15,6 +16,16 @@ import ProductDetails from './pages/ProductDetails';
 import OrderSuccess from './pages/OrderSuccess';
 import AuthModal from './components/ui/AuthModal';
 import GetStartedModal from './components/ui/GetStartedModal';
+// Admin imports
+import AdminLayout from './admin/components/AdminLayout';
+import { ProtectedAdminRoute } from './admin/components/ProtectedAdminRoute';
+import AdminLogin from './admin/pages/AdminLogin';
+import AdminDashboard from './admin/pages/AdminDashboard';
+import Orders from './admin/pages/Orders';
+import OrderDetails from './admin/pages/OrderDetails';
+import Products from './admin/pages/Products';
+import Categories from './admin/pages/Categories';
+import Customers from './admin/pages/Customers';
 
 const AppContent = () => {
   const { isGetStartedOpen, setIsGetStartedOpen, getStartedStep, setGetStartedStep } = useAuth();
@@ -56,11 +67,35 @@ const AppContent = () => {
 const App = () => {
   return (
     <Router>
-      <AuthProvider>
-        <CartProvider>
-          <AppContent />
-        </CartProvider>
-      </AuthProvider>
+      <AdminProvider>
+        <AuthProvider>
+          <CartProvider>
+            <Routes>
+              {/* Admin Routes */}
+              <Route path="/admin/login" element={<AdminLogin />} />
+              <Route
+                path="/admin/*"
+                element={
+                  <ProtectedAdminRoute>
+                    <AdminLayout />
+                  </ProtectedAdminRoute>
+                }
+              >
+                <Route path="dashboard" element={<AdminDashboard />} />
+                <Route path="products" element={<Products />} />
+                <Route path="categories" element={<Categories />} />
+                <Route path="orders" element={<Orders />} />
+                <Route path="orders/:orderId" element={<OrderDetails />} />
+                <Route path="customers" element={<Customers />} />
+                {/* Other admin routes will be added here */}
+              </Route>
+
+              {/* Frontend Routes */}
+              <Route path="*" element={<AppContent />} />
+            </Routes>
+          </CartProvider>
+        </AuthProvider>
+      </AdminProvider>
     </Router>
   );
 };
