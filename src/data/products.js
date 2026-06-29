@@ -1,6 +1,11 @@
 // src/data/products.js
+// Single source of truth for products, shared by the storefront and the admin panel.
+// Seeds from DEFAULT_PRODUCTS on first load, then persists all changes to localStorage
+// so admin create/update/delete operations survive reloads and appear on the storefront.
 
-export const PRODUCTS = [
+const STORAGE_KEY = 'core_tech_products';
+
+export const DEFAULT_PRODUCTS = [
   // Laptops
   {
     id: 'core-laptop-13',
@@ -57,5 +62,32 @@ export const PRODUCTS = [
   // Extra Trending
   { id: 'core-studio-display', name: 'CORE STUDIO Display 5K', price: 1299, category: 'displays', isConfigurable: false, imageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuA0Ezqcxm-Hjqi3k0icXb5wgEJ4VS7uQkVjynUhpA-Ks8VAikZcdZzgR0jP3SnMRJt7R49ESe54S_tEBA9QE3Sl0VDrZQOfDKhhGLqnHhZmtr3g03l5MFMEkS6_t7KXJDY8HrHrXMsaEov6AFijaoHAPKeiEQ13lYrgCs0dvbjGH8bSzmrUBD7a0G1DkLlrcalyP7WQoW7PBqJYKQHlZAPV2UZcp4oEem0Da4hI27MAGriM1AIkNhh-ZVFDQEIOh2CQW9LG5qlYUEw' },
 ];
+
+// Hydrate from localStorage, falling back to the defaults.
+function loadProducts() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch (err) {
+    console.error('Failed to load products from storage:', err);
+  }
+  return DEFAULT_PRODUCTS.map(p => ({ ...p }));
+}
+
+// Live singleton array. Mutated in place (push/splice) by the product controller
+// so every module that imported this binding sees the same up-to-date data.
+export const PRODUCTS = loadProducts();
+
+// Persist the current PRODUCTS array to localStorage.
+export const persistProducts = () => {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(PRODUCTS));
+  } catch (err) {
+    console.error('Failed to persist products to storage:', err);
+  }
+};
 
 export const getProductById = (id) => PRODUCTS.find(p => p.id === id);
