@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { authController, orderController } from '../api/index.js';
 
 const AuthContext = createContext();
 
@@ -10,6 +11,8 @@ export const AuthProvider = ({ children }) => {
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isGetStartedOpen, setIsGetStartedOpen] = useState(false);
   const [getStartedStep, setGetStartedStep] = useState(1);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     if (user) {
@@ -19,43 +22,75 @@ export const AuthProvider = ({ children }) => {
     }
   }, [user]);
 
-  const login = (email, password) => {
-    // Simulated successful login
-    const mockUser = {
-      name: email.split('@')[0].toUpperCase(),
-      email: email,
-      shippingAddress: null,
-      savedConfigs: JSON.parse(localStorage.getItem(`configs_${email}`)) || [],
-      orders: JSON.parse(localStorage.getItem(`orders_${email}`)) || []
-    };
-    setUser(mockUser);
-    return { success: true };
+  const login = async (email, password) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const authUser = await authController.login(email, password);
+      setUser(authUser);
+      return { success: true, user: authUser };
+    } catch (err) {
+      setError(err.message);
+      return { success: false, error: err.message };
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const signup = (name, email, password) => {
-    // Simulated successful signup
-    const mockUser = {
-      name: name,
-      email: email,
-      shippingAddress: null,
-      savedConfigs: [],
-      orders: []
-    };
-    setUser(mockUser);
-    return { success: true };
+  const signup = async (name, email, password) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const authUser = await authController.register({ name, email, password });
+      setUser(authUser);
+      return { success: true, user: authUser };
+    } catch (err) {
+      setError(err.message);
+      return { success: false, error: err.message };
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const logout = () => {
-    setUser(null);
+  const socialAuth = async (provider) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const authUser = await authController.socialLogin(provider);
+      setUser(authUser);
+      return { success: true, user: authUser };
+    } catch (err) {
+      setError(err.message);
+      return { success: false, error: err.message };
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const logout = async () => {
+    setIsLoading(true);
+    try {
+      await authController.logout();
+      setUser(null);
+      return { success: true };
+    } catch (err) {
+      setError(err.message);
+      return { success: false, error: err.message };
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const updateAddress = (address) => {
-    if (user) {
-      const updatedUser = { ...user, shippingAddress: address };
-      setUser(updatedUser);
-      return { success: true };
+    if (!user) {
+      setError('User not logged in');
+      return { success: false, error: 'User not logged in' };
     }
-    return { success: false, error: 'User not logged in' };
+    const updatedUser = { ...user, shippingAddress: address };
+    setUser(updatedUser);
+    // Persist to the account store so it survives logout and shows in the admin panel.
+    authController.updateAccount(user.email, { shippingAddress: address });
+    return { success: true };
   };
 
   const saveConfig = (config) => {
@@ -64,34 +99,37 @@ export const AuthProvider = ({ children }) => {
       return { success: false, error: 'Please log in to save configurations' };
     }
 
-    const updatedConfigs = [...user.savedConfigs, { ...config, id: `cfg-${Date.now()}`, savedAt: new Date().toLocaleDateString() }];
+    const updatedConfigs = [
+      ...user.savedConfigs,
+      { ...config, id: `cfg-${Date.now()}`, savedAt: new Date().toLocaleDateString() }
+    ];
     const updatedUser = { ...user, savedConfigs: updatedConfigs };
     setUser(updatedUser);
     localStorage.setItem(`configs_${user.email}`, JSON.stringify(updatedConfigs));
     return { success: true };
   };
 
-  const addOrder = (orderItems, total, shippingAddress) => {
-    const newOrder = {
-      id: `ORD-${Math.floor(1000 + Math.random() * 9000)}-${String.fromCharCode(65 + Math.floor(Math.random() * 26))}`,
-      date: new Date().toISOString().split('T')[0],
-      status: 'Processing',
-      total: total,
-      items: orderItems.map(item => ({ name: item.name, price: item.price, quantity: item.quantity, specs: item.specs || null })),
-      shippingAddress
-    };
-
-    if (user) {
-      const updatedOrders = [newOrder, ...user.orders];
-      const updatedUser = { ...user, orders: updatedOrders };
-      setUser(updatedUser);
-      localStorage.setItem(`orders_${user.email}`, JSON.stringify(updatedOrders));
-    } else {
-      // Guest order save to local storage
-      const guestOrders = JSON.parse(localStorage.getItem('core_tech_guest_orders')) || [];
-      localStorage.setItem('core_tech_guest_orders', JSON.stringify([newOrder, ...guestOrders]));
+  const addOrder = async (orderItems, total, shippingAddress) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      // The canonical order store (orderController) is the single source of truth.
+      // Order history is read back fresh from it (so admin status changes show up),
+      // rather than caching a divergent copy on the user object.
+      const newOrder = await orderController.createOrder({
+        items: orderItems,
+        total: total,
+        shippingAddress: shippingAddress,
+        userEmail: user?.email || null,
+        customerName: user?.name || null
+      });
+      return newOrder;
+    } catch (err) {
+      setError(err.message);
+      throw err;
+    } finally {
+      setIsLoading(false);
     }
-    return newOrder;
   };
 
   return (
@@ -104,8 +142,12 @@ export const AuthProvider = ({ children }) => {
         setIsGetStartedOpen,
         getStartedStep,
         setGetStartedStep,
+        isLoading,
+        error,
+        setError,
         login,
         signup,
+        socialAuth,
         logout,
         updateAddress,
         saveConfig,

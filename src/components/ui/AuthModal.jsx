@@ -3,16 +3,17 @@ import { useAuth } from '../../context/AuthContext';
 import Button from './Button';
 
 const AuthModal = () => {
-  const { isAuthOpen, setIsAuthOpen, login, signup } = useAuth();
+  const { isAuthOpen, setIsAuthOpen, login, signup, socialAuth } = useAuth();
   const [isLoginTab, setIsLoginTab] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   if (!isAuthOpen) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
@@ -21,30 +22,29 @@ const AuthModal = () => {
       return;
     }
 
-    if (isLoginTab) {
-      const res = login(email, password);
-      if (res.success) {
-        setIsAuthOpen(false);
-        resetForm();
-      } else {
-        setError(res.error || 'Invalid credentials');
-      }
+    setSubmitting(true);
+    const res = isLoginTab
+      ? await login(email, password)
+      : await signup(name, email, password);
+    setSubmitting(false);
+
+    if (res.success) {
+      setIsAuthOpen(false);
+      resetForm();
     } else {
-      const res = signup(name, email, password);
-      if (res.success) {
-        setIsAuthOpen(false);
-        resetForm();
-      } else {
-        setError(res.error || 'Signup failed');
-      }
+      setError(res.error || (isLoginTab ? 'Invalid credentials' : 'Signup failed'));
     }
   };
 
-  const handleSocialLogin = (provider) => {
-    // Simulated social login
-    login(`${provider.toLowerCase()}@coretech.com`, 'password');
-    setIsAuthOpen(false);
-    resetForm();
+  const handleSocialLogin = async (provider) => {
+    setError('');
+    const res = await socialAuth(provider);
+    if (res.success) {
+      setIsAuthOpen(false);
+      resetForm();
+    } else {
+      setError(res.error || 'Authentication failed');
+    }
   };
 
   const resetForm = () => {
@@ -149,8 +149,8 @@ const AuthModal = () => {
             />
           </div>
 
-          <Button type="submit" variant="primary" className="w-full py-3 mt-2">
-            {isLoginTab ? 'Sign In' : 'Register'}
+          <Button type="submit" variant="primary" className="w-full py-3 mt-2" disabled={submitting}>
+            {submitting ? 'Please wait…' : (isLoginTab ? 'Sign In' : 'Register')}
           </Button>
         </form>
 

@@ -3,11 +3,13 @@ import Button from './Button';
 import { useAuth } from '../../context/AuthContext';
 
 const GetStartedModal = ({ isOpen, onClose, initialStep = 1 }) => {
-  const { login, updateAddress, user } = useAuth();
+  const { login, signup, socialAuth, updateAddress, user } = useAuth();
   const [step, setStep] = useState(initialStep);
+  const [mode, setMode] = useState('signup'); // 'signup' | 'login'
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [otpCode, setOtpCode] = useState(['', '', '', '', '', '']);
-  const [timer, setTimer] = useState(59);
+  const [password, setPassword] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [addressData, setAddressData] = useState({
     street: '',
     city: '',
@@ -21,64 +23,44 @@ const GetStartedModal = ({ isOpen, onClose, initialStep = 1 }) => {
     if (isOpen) {
       setStep(initialStep);
       setError('');
-      if (initialStep === 2) {
-        setTimer(59);
-      }
     }
   }, [isOpen, initialStep]);
 
-  useEffect(() => {
-    let interval;
-    if (step === 2 && timer > 0) {
-      interval = setInterval(() => setTimer(t => t - 1), 1000);
-    }
-    return () => clearInterval(interval);
-  }, [step, timer]);
-
   if (!isOpen) return null;
 
-  const handleEmailSubmit = (e) => {
+  // After a successful auth, go to address setup if none on file, else close.
+  const proceedAfterAuth = (authedUser) => {
+    if (authedUser && !authedUser.shippingAddress) {
+      setStep(3);
+    } else {
+      onClose();
+    }
+  };
+
+  const handleAuthSubmit = async (e) => {
     e.preventDefault();
-    if (!email) {
-      setError('Please enter your email');
+    setError('');
+
+    if (!email || !password) {
+      setError('Please enter your email and password');
       return;
     }
-    setError('');
-    setStep(2);
-    setTimer(59);
-  };
-
-  const handleOtpChange = (index, value) => {
-    if (!/^[0-9]*$/.test(value)) return;
-    const newOtp = [...otpCode];
-    newOtp[index] = value;
-    setOtpCode(newOtp);
-
-    // Auto focus next input
-    if (value && index < 5) {
-      const nextInput = document.getElementById(`otp-${index + 1}`);
-      if (nextInput) nextInput.focus();
-    }
-  };
-
-  const handleOtpKeyDown = (index, e) => {
-    if (e.key === 'Backspace' && !otpCode[index] && index > 0) {
-      const prevInput = document.getElementById(`otp-${index - 1}`);
-      if (prevInput) prevInput.focus();
-    }
-  };
-
-  const handleVerifyOtp = (e) => {
-    e.preventDefault();
-    const code = otpCode.join('');
-    if (code.length < 6) {
-      setError('Please enter the complete verification code');
+    if (mode === 'signup' && !name.trim()) {
+      setError('Please enter your name');
       return;
     }
-    // Simulate successful OTP
-    login(email, 'dummy_password'); // Logs the user in
-    setError('');
-    setStep(3); // Move to address setup
+
+    setSubmitting(true);
+    const result = mode === 'signup'
+      ? await signup(name.trim(), email, password)
+      : await login(email, password);
+    setSubmitting(false);
+
+    if (!result.success) {
+      setError(result.error || 'Authentication failed');
+      return;
+    }
+    proceedAfterAuth(result.user);
   };
 
   const handleCompleteProfile = (e) => {
@@ -88,8 +70,7 @@ const GetStartedModal = ({ isOpen, onClose, initialStep = 1 }) => {
       setError('Please fill in all address fields');
       return;
     }
-    const fullAddress = `${street}, ${city}, ${state} ${zipCode}`;
-    updateAddress(fullAddress);
+    updateAddress({ street, city, state, zipCode });
     onClose();
   };
 
@@ -98,10 +79,16 @@ const GetStartedModal = ({ isOpen, onClose, initialStep = 1 }) => {
     onClose();
   };
 
-  const handleSocialLogin = (provider) => {
-    // Simulated social login
-    login(`${provider.toLowerCase()}@coretech.com`, 'dummy_password');
-    setStep(3);
+  const handleSocialLogin = async (provider) => {
+    setError('');
+    setSubmitting(true);
+    const result = await socialAuth(provider);
+    setSubmitting(false);
+    if (!result.success) {
+      setError(result.error || 'Authentication failed');
+      return;
+    }
+    proceedAfterAuth(result.user);
   };
 
   return (
@@ -128,7 +115,27 @@ const GetStartedModal = ({ isOpen, onClose, initialStep = 1 }) => {
           <div className="animate-in slide-in-from-right-4 duration-300">
             <div className="text-center mb-8">
               <span className="text-2xl font-bold tracking-tighter text-white">CORE TECH</span>
-              <p className="text-sm text-on-surface-variant mt-2">Sign in or create an account</p>
+              <p className="text-sm text-on-surface-variant mt-2">
+                {mode === 'signup' ? 'Create your account' : 'Welcome back'}
+              </p>
+            </div>
+
+            {/* Mode toggle */}
+            <div className="flex bg-surface-container-low border border-white/10 rounded-lg p-1 mb-6">
+              <button
+                type="button"
+                onClick={() => { setMode('signup'); setError(''); }}
+                className={`flex-1 py-2 text-xs font-semibold uppercase tracking-wider rounded-md transition-all cursor-pointer ${mode === 'signup' ? 'bg-white text-background' : 'text-on-surface-variant hover:text-white'}`}
+              >
+                Sign Up
+              </button>
+              <button
+                type="button"
+                onClick={() => { setMode('login'); setError(''); }}
+                className={`flex-1 py-2 text-xs font-semibold uppercase tracking-wider rounded-md transition-all cursor-pointer ${mode === 'login' ? 'bg-white text-background' : 'text-on-surface-variant hover:text-white'}`}
+              >
+                Sign In
+              </button>
             </div>
 
             {error && (
@@ -137,20 +144,42 @@ const GetStartedModal = ({ isOpen, onClose, initialStep = 1 }) => {
               </div>
             )}
 
-            <form onSubmit={handleEmailSubmit} className="space-y-4">
+            <form onSubmit={handleAuthSubmit} className="space-y-4">
+              {mode === 'signup' && (
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-2">Full Name</label>
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Your name"
+                    className="w-full bg-surface-container-low border border-white/10 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:border-white transition-colors"
+                  />
+                </div>
+              )}
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-2">Email Address</label>
-                <input 
-                  type="email" 
+                <input
+                  type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Enter your email"
                   className="w-full bg-surface-container-low border border-white/10 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:border-white transition-colors"
                 />
               </div>
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-2">Password</label>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={mode === 'signup' ? 'At least 6 characters' : 'Enter your password'}
+                  className="w-full bg-surface-container-low border border-white/10 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:border-white transition-colors"
+                />
+              </div>
 
-              <Button type="submit" variant="primary" className="w-full py-3 mt-2">
-                Continue with Email
+              <Button type="submit" variant="primary" className="w-full py-3 mt-2" disabled={submitting}>
+                {submitting ? 'Please wait…' : (mode === 'signup' ? 'Create Account' : 'Sign In')}
               </Button>
             </form>
 
@@ -186,70 +215,6 @@ const GetStartedModal = ({ isOpen, onClose, initialStep = 1 }) => {
             <p className="text-center text-xs text-on-surface-variant mt-6">
               By continuing, you agree to our <a href="#" className="text-white hover:underline font-medium">Terms of Service</a> and <a href="#" className="text-white hover:underline font-medium">Privacy Policy</a>.
             </p>
-          </div>
-        )}
-
-        {/* Step 2: OTP Verification */}
-        {step === 2 && (
-          <div className="animate-in slide-in-from-right-4 duration-300">
-            <button 
-              onClick={() => setStep(1)}
-              className="mb-6 text-on-surface-variant hover:text-white flex items-center gap-1 text-sm transition-colors cursor-pointer"
-            >
-              <span className="material-symbols-outlined text-sm">arrow_back</span>
-              Back
-            </button>
-            
-            <div className="mb-8">
-              <h2 className="text-2xl font-bold tracking-tight text-white mb-2">Check your email</h2>
-              <p className="text-sm text-on-surface-variant">
-                We sent a verification code to <strong className="text-white font-medium">{email}</strong>
-              </p>
-            </div>
-
-            {error && (
-              <div className="bg-error-container/30 border border-error/20 rounded-lg p-3 text-xs text-error mb-4">
-                {error}
-              </div>
-            )}
-
-            <form onSubmit={handleVerifyOtp} className="space-y-6">
-              <div className="flex justify-between gap-2">
-                {otpCode.map((digit, idx) => (
-                  <input
-                    key={idx}
-                    id={`otp-${idx}`}
-                    type="text"
-                    maxLength="1"
-                    value={digit}
-                    onChange={(e) => handleOtpChange(idx, e.target.value)}
-                    onKeyDown={(e) => handleOtpKeyDown(idx, e)}
-                    className="w-12 h-14 text-center text-lg font-bold bg-surface-container-low border border-white/10 rounded-lg text-white focus:outline-none focus:border-white transition-colors"
-                  />
-                ))}
-              </div>
-
-              <Button type="submit" variant="primary" className="w-full py-3">
-                Verify Account
-              </Button>
-            </form>
-
-            <div className="mt-6 text-center text-sm text-on-surface-variant flex justify-center items-center gap-2">
-              <span>Didn't receive the code?</span>
-              {timer > 0 ? (
-                <span className="text-white font-mono">{timer}s</span>
-              ) : (
-                <button 
-                  onClick={() => {
-                    setTimer(59);
-                    setOtpCode(['', '', '', '', '', '']);
-                  }} 
-                  className="text-white hover:underline font-medium cursor-pointer"
-                >
-                  Resend
-                </button>
-              )}
-            </div>
           </div>
         )}
 
