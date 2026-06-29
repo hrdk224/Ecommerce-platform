@@ -16,7 +16,10 @@ const Cart = () => {
   const tax = subtotal * 0.08; // 8% tax
   const total = subtotal + tax;
 
-  const handleCheckout = () => {
+  const [isPlacingOrder, setIsPlacingOrder] = React.useState(false);
+  const [checkoutError, setCheckoutError] = React.useState('');
+
+  const handleCheckout = async () => {
     if (!user) {
       setGetStartedStep(1); // Email step
       setIsGetStartedOpen(true);
@@ -29,10 +32,17 @@ const Cart = () => {
       return;
     }
 
-    // Process to real checkout
-    const newOrder = addOrder(cartItems, total, user.shippingAddress);
-    clearCart();
-    navigate(`/order-success/${newOrder.id}`);
+    try {
+      setIsPlacingOrder(true);
+      setCheckoutError('');
+      const newOrder = await addOrder(cartItems, total, user.shippingAddress);
+      clearCart();
+      navigate(`/order-success/${newOrder.id}`);
+    } catch (err) {
+      setCheckoutError(err.message || 'Failed to place order. Please try again.');
+    } finally {
+      setIsPlacingOrder(false);
+    }
   };
 
   return (
@@ -156,11 +166,15 @@ const Cart = () => {
               </div>
               
               {/* Checkout Button */}
-              <button 
+              {checkoutError && (
+                <p className="text-error text-sm text-center mb-4">{checkoutError}</p>
+              )}
+              <button
                 onClick={handleCheckout}
-                className="w-full bg-primary text-on-primary py-5 rounded-full font-bold uppercase tracking-[0.1em] hover:opacity-90 transition-all active:scale-[0.98] cursor-pointer"
+                disabled={isPlacingOrder}
+                className="w-full bg-primary text-on-primary py-5 rounded-full font-bold uppercase tracking-[0.1em] hover:opacity-90 transition-all active:scale-[0.98] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Secure Checkout
+                {isPlacingOrder ? 'Placing Order…' : 'Secure Checkout'}
               </button>
               <div className="mt-6 flex items-center justify-center gap-4 opacity-40">
                 <span className="material-symbols-outlined text-sm text-white">verified_user</span>

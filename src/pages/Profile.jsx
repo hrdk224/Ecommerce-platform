@@ -1,11 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { orderController } from '../api/index.js';
+
+const formatAddress = (address) => {
+  if (!address) return '';
+  if (typeof address === 'string') return address;
+  const { street, city, state, zipCode } = address;
+  return `${street || ''}, ${city || ''}, ${state || ''} ${zipCode || ''}`.trim();
+};
 
 const Profile = () => {
   const navigate = useNavigate();
   const { user, logout, setIsAuthOpen, setIsGetStartedOpen, setGetStartedStep } = useAuth();
   const [activeTab, setActiveTab] = useState('overview');
+  const [orders, setOrders] = useState([]);
+  const [ordersLoading, setOrdersLoading] = useState(true);
 
   useEffect(() => {
     if (!user) {
@@ -13,6 +23,22 @@ const Profile = () => {
       setIsAuthOpen(true);
     }
   }, [user, navigate, setIsAuthOpen]);
+
+  // Load order history fresh from the canonical store so admin status
+  // updates are always reflected here.
+  useEffect(() => {
+    let active = true;
+    if (user?.email) {
+      setOrdersLoading(true);
+      orderController.getUserOrders(user.email)
+        .then(data => { if (active) setOrders(data || []); })
+        .catch(err => console.error('Failed to load orders:', err))
+        .finally(() => { if (active) setOrdersLoading(false); });
+    } else {
+      setOrdersLoading(false);
+    }
+    return () => { active = false; };
+  }, [user?.email]);
 
   if (!user) return null;
 
@@ -68,7 +94,7 @@ const Profile = () => {
                   <p className="font-semibold text-white mb-2">Primary Shipping</p>
                   <p className="text-sm text-on-surface-variant leading-relaxed mb-4">
                     {user.name}<br />
-                    {user.shippingAddress}
+                    {formatAddress(user.shippingAddress)}
                   </p>
                   <div className="flex gap-4">
                     <button onClick={handleEditAddress} className="text-xs text-primary uppercase tracking-widest hover:underline cursor-pointer">Edit</button>
@@ -88,7 +114,11 @@ const Profile = () => {
             <div className="border-b border-outline-variant/20 pb-4">
               <h2 className="text-xl font-headline-sm text-white">Order History</h2>
             </div>
-            {(!user.orders || user.orders.length === 0) ? (
+            {ordersLoading ? (
+              <div className="text-center py-12">
+                <p className="text-on-surface-variant">Loading your orders…</p>
+              </div>
+            ) : (!orders || orders.length === 0) ? (
               <div className="text-center py-12">
                 <p className="text-on-surface-variant">You have no recent orders.</p>
               </div>
@@ -104,7 +134,7 @@ const Profile = () => {
                     </tr>
                   </thead>
                   <tbody className="text-sm">
-                    {user.orders.map((order) => (
+                    {orders.map((order) => (
                       <tr key={order.id} className="border-b border-outline-variant/10 hover:bg-surface-container-low/50 transition-colors">
                         <td className="py-4 font-medium text-white">{order.id}</td>
                         <td className="py-4 text-on-surface-variant">{order.date}</td>
