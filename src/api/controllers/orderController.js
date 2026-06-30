@@ -4,8 +4,29 @@
 // When Supabase is wired in, only the internals of these functions change.
 
 import { ORDER_STATUSES } from '../constants.js';
+import { API_CONFIG } from '../constants.js';
+import { supabase } from '../supabaseClient.js';
 
 const ORDERS_KEY = 'core_tech_all_orders';
+
+// Helper to map Supabase snake_case to frontend camelCase expectations
+const mapSupabaseOrder = (o) => ({
+  id: o.id,
+  date: o.createdAt ? o.createdAt.split('T')[0] : null,
+  createdAt: o.createdAt,
+  status: o.status,
+  total: Number(o.total),
+  items: (o.order_items || []).map(item => ({
+    id: item.product_id,
+    name: item.name,
+    price: Number(item.price),
+    quantity: item.quantity,
+    specs: item.specs
+  })),
+  shippingAddress: o.shipping_address,
+  customerEmail: o.user_email,
+  customerName: o.customer_name
+});
 
 const readOrders = () => {
   try {
@@ -29,8 +50,6 @@ const writeOrders = (orders) => {
 export const orderController = {
   // Create order. Accepts a structured shippingAddress object.
   createOrder: async (orderData) => {
-    await new Promise(resolve => setTimeout(resolve, 400));
-
     const { items, total, shippingAddress, userEmail, customerName } = orderData;
 
     if (!items || items.length === 0) {
@@ -45,10 +64,37 @@ export const orderController = {
 
     const orderId = `ORD-${Math.floor(1000 + Math.random() * 9000)}-${String.fromCharCode(65 + Math.floor(Math.random() * 26))}`;
 
-    // Normalize the shipping address into an object and stamp the email onto it.
     const address = typeof shippingAddress === 'string'
       ? { street: shippingAddress, city: '', state: '', zipCode: '', email: userEmail || '' }
       : { ...shippingAddress, email: shippingAddress.email || userEmail || '' };
+
+    if (!API_CONFIG.USE_MOCK_DATA) {
+      const { data: orderResult, error: orderError } = await supabase.from('orders').insert([{
+        id: orderId,
+        user_email: userEmail || null,
+        customer_name: customerName || (userEmail ? userEmail.split('@')[0] : 'Guest'),
+        total: Number(total),
+        status: ORDER_STATUSES.PROCESSING,
+        shipping_address: address
+      }]).select();
+      if (orderError) throw new Error(orderError.message);
+
+      const orderItems = items.map(item => ({
+        order_id: orderId,
+        product_id: item.id,
+        name: item.name,
+        price: Number(item.price) || 0,
+        quantity: item.quantity || 1,
+        specs: item.specs || null
+      }));
+
+      const { error: itemsError } = await supabase.from('order_items').insert(orderItems);
+      if (itemsError) throw new Error(itemsError.message);
+
+      return { ...orderResult[0], items };
+    }
+
+    await new Promise(resolve => setTimeout(resolve, 400));
 
     const newOrder = {
       id: orderId,
@@ -78,17 +124,27 @@ export const orderController = {
 
   // Get orders for a specific user (customer order history).
   getUserOrders: async (userEmail) => {
-    await new Promise(resolve => setTimeout(resolve, 150));
     if (!userEmail) return [];
+    if (!API_CONFIG.USE_MOCK_DATA) {
+      const { data, error } = await supabase.from('orders').select('*, order_items(*)').eq('user_email', userEmail);
+      if (error) throw new Error(error.message);
+      return data.map(mapSupabaseOrder);
+    }
+    await new Promise(resolve => setTimeout(resolve, 150));
     return readOrders().filter(o => o.customerEmail === userEmail);
   },
 
   // Get a single order by ID.
   getOrderById: async (orderId) => {
-    await new Promise(resolve => setTimeout(resolve, 100));
     if (!orderId) {
       return Promise.reject(new Error('Order ID is required'));
     }
+    if (!API_CONFIG.USE_MOCK_DATA) {
+      const { data, error } = await supabase.from('orders').select('*, order_items(*)').eq('id', orderId).single();
+      if (error) throw new Error(error.message);
+      return mapSupabaseOrder(data);
+    }
+    await new Promise(resolve => setTimeout(resolve, 100));
     const order = readOrders().find(o => o.id === orderId);
     if (!order) {
       return Promise.reject(new Error(`Order not found: ${orderId}`));
@@ -98,12 +154,18 @@ export const orderController = {
 
   // Update order status (admin) — persisted to the shared store.
   updateOrderStatus: async (orderId, status) => {
-    await new Promise(resolve => setTimeout(resolve, 200));
-
     const validStatuses = Object.values(ORDER_STATUSES);
     if (!validStatuses.includes(status)) {
       return Promise.reject(new Error(`Invalid status: ${status}`));
     }
+
+    if (!API_CONFIG.USE_MOCK_DATA) {
+      const { data, error } = await supabase.from('orders').update({ status }).eq('id', orderId).select('*, order_items(*)');
+      if (error) throw new Error(error.message);
+      return mapSupabaseOrder(data[0]);
+    }
+
+    await new Promise(resolve => setTimeout(resolve, 200));
 
     const orders = readOrders();
     const index = orders.findIndex(o => o.id === orderId);
@@ -119,6 +181,11 @@ export const orderController = {
 
   // Get all orders (admin).
   getAllOrders: async () => {
+    if (!API_CONFIG.USE_MOCK_DATA) {
+      const { data, error } = await supabase.from('orders').select('*, order_items(*)').order('"createdAt"', { ascending: false });
+      if (error) throw new Error(error.message);
+      return data.map(mapSupabaseOrder);
+    }
     await new Promise(resolve => setTimeout(resolve, 200));
     return readOrders();
   }

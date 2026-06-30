@@ -55,11 +55,8 @@ const ProductDetails = () => {
         {/* Left: Gallery */}
         <div className="lg:col-span-7 bg-surface-container-lowest flex flex-col md:flex-row gap-6 p-margin-mobile md:p-margin-desktop items-center lg:items-start">
           <div className="flex flex-row md:flex-col gap-4 order-2 md:order-1">
-            <button className="w-16 h-16 border rounded-lg overflow-hidden p-1 transition-all border-outline-variant bg-transparent cursor-pointer hover:border-primary">
-              <img alt="Detail 1" className="w-full h-full object-cover rounded" src={product.imageUrl} />
-            </button>
-            <button className="w-16 h-16 border border-outline-variant/30 rounded-lg overflow-hidden p-1 transition-all hover:border-primary bg-transparent cursor-pointer">
-              <img alt="Detail 2" className="w-full h-full object-cover rounded" src={product.imageUrl} />
+            <button className="w-16 h-16 border rounded-lg overflow-hidden p-1 transition-all border-primary bg-surface-container-low cursor-pointer">
+              <img alt="Thumbnail" className="w-full h-full object-cover rounded" src={product.imageUrl} />
             </button>
           </div>
           <div className="flex-1 order-1 md:order-2 w-full h-full flex items-center justify-center overflow-hidden">
@@ -82,8 +79,6 @@ const ProductDetails = () => {
               ({product.category.replace('-', ' ')})
             </p>
 
-
-
             {/* General Info Accordion */}
             <div className="border-t border-outline-variant pt-4 mt-4">
               <details className="group" open>
@@ -92,7 +87,7 @@ const ProductDetails = () => {
                   <span className="material-symbols-outlined transition-transform group-open:rotate-180 text-on-surface-variant">expand_more</span>
                 </summary>
                 <div className="pb-4 text-on-surface-variant font-label-sm leading-relaxed">
-                  Manufactured by CORE TECH Dynamics. Global hardware assurance program enabled. Components sourced from sustainable certified silicon partners.
+                  {product.description || 'No additional details available.'}
                 </div>
               </details>
               <details className="group border-t border-outline-variant" open>

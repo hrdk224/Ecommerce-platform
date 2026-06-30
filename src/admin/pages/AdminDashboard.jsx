@@ -172,27 +172,27 @@ export default function AdminDashboard() {
         {/* Order Status Breakdown */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-12">
           {/* Processing */}
-          <div className="bg-yellow-500/10 rounded-lg border border-yellow-500/20 p-6">
-            <p className="text-yellow-700 font-semibold text-sm mb-2">Processing</p>
-            <p className="text-3xl font-bold text-yellow-700">{stats.orderStats.processing}</p>
+          <div className="bg-indigo-500/10 rounded-lg border border-indigo-500/20 p-6">
+            <p className="text-indigo-200 font-bold text-sm mb-2">Processing</p>
+            <p className="text-3xl font-bold text-indigo-200">{stats.orderStats.processing}</p>
           </div>
 
           {/* Shipped */}
           <div className="bg-blue-500/10 rounded-lg border border-blue-500/20 p-6">
-            <p className="text-blue-700 font-semibold text-sm mb-2">Shipped</p>
-            <p className="text-3xl font-bold text-blue-700">{stats.orderStats.shipped}</p>
+            <p className="text-blue-200 font-bold text-sm mb-2">Shipped</p>
+            <p className="text-3xl font-bold text-blue-200">{stats.orderStats.shipped}</p>
           </div>
 
           {/* Delivered */}
-          <div className="bg-green-500/10 rounded-lg border border-green-500/20 p-6">
-            <p className="text-green-700 font-semibold text-sm mb-2">Delivered</p>
-            <p className="text-3xl font-bold text-green-700">{stats.orderStats.delivered}</p>
+          <div className="bg-teal-500/10 rounded-lg border border-teal-500/20 p-6">
+            <p className="text-teal-200 font-bold text-sm mb-2">Delivered</p>
+            <p className="text-3xl font-bold text-teal-200">{stats.orderStats.delivered}</p>
           </div>
 
           {/* Cancelled */}
-          <div className="bg-red-500/10 rounded-lg border border-red-500/20 p-6">
-            <p className="text-red-700 font-semibold text-sm mb-2">Cancelled</p>
-            <p className="text-3xl font-bold text-red-700">{stats.orderStats.cancelled}</p>
+          <div className="bg-slate-500/10 rounded-lg border border-slate-500/20 p-6">
+            <p className="text-slate-200 font-bold text-sm mb-2">Cancelled</p>
+            <p className="text-3xl font-bold text-slate-200">{stats.orderStats.cancelled}</p>
           </div>
         </div>
 
@@ -240,11 +240,11 @@ export default function AdminDashboard() {
                             ${(order.total || 0).toLocaleString('en-US', { maximumFractionDigits: 2 })}
                           </td>
                           <td className="py-3 px-4 text-center">
-                            <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${
-                              order.status === 'Delivered' ? 'bg-green-500/20 text-green-700' :
-                              order.status === 'Shipped' ? 'bg-blue-500/20 text-blue-700' :
-                              order.status === 'Processing' ? 'bg-yellow-500/20 text-yellow-700' :
-                              'bg-red-500/20 text-red-700'
+                            <span className={`inline-block px-3 py-1 rounded-full text-xs font-bold ${
+                              order.status === 'Delivered' ? 'bg-teal-500/10 text-teal-200 border border-teal-500/20' :
+                              order.status === 'Shipped' ? 'bg-blue-500/10 text-blue-200 border border-blue-500/20' :
+                              order.status === 'Processing' ? 'bg-indigo-500/10 text-indigo-200 border border-indigo-500/20' :
+                              'bg-slate-500/10 text-slate-200 border border-slate-500/20'
                             }`}>
                               {order.status}
                             </span>

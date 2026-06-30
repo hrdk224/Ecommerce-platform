@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { authController, orderController } from '../api/index.js';
+import { supabase } from '../api/supabaseClient.js';
+import { API_CONFIG } from '../api/constants.js';
 
 const AuthContext = createContext();
 
@@ -15,10 +17,30 @@ export const AuthProvider = ({ children }) => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (user) {
-      localStorage.setItem('core_tech_user', JSON.stringify(user));
-    } else {
-      localStorage.removeItem('core_tech_user');
+    if (!API_CONFIG.USE_MOCK_DATA) {
+      supabase.auth.getSession().then(({ data: { session } }) => {
+        if (session?.user) {
+          setUser({ id: session.user.id, email: session.user.email, ...session.user.user_metadata });
+        }
+      });
+      const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+        if (session?.user) {
+          setUser({ id: session.user.id, email: session.user.email, ...session.user.user_metadata });
+        } else {
+          setUser(null);
+        }
+      });
+      return () => subscription.unsubscribe();
+    }
+  }, []);
+
+  useEffect(() => {
+    if (API_CONFIG.USE_MOCK_DATA) {
+      if (user) {
+        localStorage.setItem('core_tech_user', JSON.stringify(user));
+      } else {
+        localStorage.removeItem('core_tech_user');
+      }
     }
   }, [user]);
 

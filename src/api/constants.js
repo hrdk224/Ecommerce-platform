@@ -7,34 +7,34 @@ export const API_CONFIG = {
   BASE_URL: import.meta.env.VITE_API_URL || 'http://localhost:3000/api',
   TIMEOUT: 10000,
   MOCK_DELAY: 300, // Simulate network delay in ms
-  USE_MOCK_DATA: true // Set to false when backend is ready
+  USE_MOCK_DATA: false, // Set to false when backend is ready
 };
 
 // Tax Configuration
 export const TAX_CONFIG = {
   DEFAULT_RATE: 0.08, // 8% tax
-  CURRENCY: 'USD'
+  CURRENCY: 'USD',
 };
 
 // Shipping Configuration
 export const SHIPPING_CONFIG = {
   FREE_ABOVE: 0, // Free shipping on any order
   STANDARD_COST: 0,
-  EXPRESS_COST: 0
+  EXPRESS_COST: 0,
 };
 
 // Cart Configuration
 export const CART_CONFIG = {
   STORAGE_KEY: 'core_tech_cart',
   MAX_QUANTITY_PER_ITEM: 100,
-  MIN_ORDER_VALUE: 0
+  MIN_ORDER_VALUE: 0,
 };
 
 // Auth Configuration
 export const AUTH_CONFIG = {
   USER_STORAGE_KEY: 'core_tech_user',
   TOKEN_STORAGE_KEY: 'core_tech_token',
-  SESSION_TIMEOUT: 24 * 60 * 60 * 1000 // 24 hours
+  SESSION_TIMEOUT: 24 * 60 * 60 * 1000, // 24 hours
 };
 
 // Product Categories
@@ -44,7 +44,7 @@ export const PRODUCT_CATEGORIES = {
   ACCESSORIES: 'accessories',
   KEYBOARDS: 'keyboards',
   DISPLAYS: 'displays',
-  APPAREL: 'apparel'
+  APPAREL: 'apparel',
 };
 
 // Order Statuses
@@ -52,7 +52,7 @@ export const ORDER_STATUSES = {
   PROCESSING: 'Processing',
   SHIPPED: 'Shipped',
   DELIVERED: 'Delivered',
-  CANCELLED: 'Cancelled'
+  CANCELLED: 'Cancelled',
 };
 
 // Error Messages
@@ -64,7 +64,7 @@ export const ERROR_MESSAGES = {
   ITEM_NOT_FOUND: 'Item not found.',
   CART_EMPTY: 'Your cart is empty.',
   CHECKOUT_FAILED: 'Checkout failed. Please try again.',
-  LOGIN_FAILED: 'Login failed. Please check your credentials.'
+  LOGIN_FAILED: 'Login failed. Please check your credentials.',
 };
 
 // Success Messages
@@ -74,5 +74,5 @@ export const SUCCESS_MESSAGES = {
   LOGOUT_SUCCESS: 'Logged out successfully!',
   ITEM_ADDED: 'Item added to cart!',
   ITEM_REMOVED: 'Item removed from cart!',
-  ORDER_SUCCESS: 'Order placed successfully!'
+  ORDER_SUCCESS: 'Order placed successfully!',
 };

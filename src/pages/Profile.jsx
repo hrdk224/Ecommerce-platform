@@ -60,9 +60,6 @@ const Profile = () => {
           <div className="space-y-6 animate-in fade-in duration-300">
             <div className="flex justify-between items-center border-b border-outline-variant/20 pb-4">
               <h2 className="text-xl font-headline-sm text-white">Account Overview</h2>
-              <button className="text-sm font-label-sm uppercase tracking-widest text-primary border border-outline-variant/30 px-4 py-1.5 rounded-full hover:bg-surface-container transition-colors cursor-pointer">
-                Edit
-              </button>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <div>

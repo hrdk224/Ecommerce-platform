@@ -60,13 +60,13 @@ export default function Orders() {
   const getStatusColor = (status) => {
     switch (status) {
       case 'Processing':
-        return 'bg-yellow-500/10 text-yellow-600';
+        return 'bg-indigo-500/10 text-indigo-200 border border-indigo-500/20';
       case 'Shipped':
-        return 'bg-blue-500/10 text-blue-600';
+        return 'bg-blue-500/10 text-blue-200 border border-blue-500/20';
       case 'Delivered':
-        return 'bg-green-500/10 text-green-600';
+        return 'bg-teal-500/10 text-teal-200 border border-teal-500/20';
       case 'Cancelled':
-        return 'bg-red-500/10 text-red-600';
+        return 'bg-slate-500/10 text-slate-200 border border-slate-500/20';
       default:
         return 'bg-primary/10 text-primary';
     }

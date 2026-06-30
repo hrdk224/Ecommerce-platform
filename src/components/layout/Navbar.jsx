@@ -65,12 +65,24 @@ const Navbar = ({ onOpenGetStarted }) => {
         </div>
 
         <div className="flex items-center gap-4">
-          <button 
-            onClick={() => navigate('/shop')}
-            className="material-symbols-outlined text-on-surface-variant hover:text-white transition-colors cursor-pointer"
+          <form 
+            onSubmit={(e) => {
+              e.preventDefault();
+              const q = e.target.search.value.trim();
+              navigate(q ? `/shop?q=${encodeURIComponent(q)}` : '/shop');
+            }}
+            className="relative w-32 md:w-48 lg:w-64"
           >
-            search
-          </button>
+            <span className="material-symbols-outlined absolute left-3 top-1.5 text-on-surface-variant text-lg pointer-events-none">
+              search
+            </span>
+            <input 
+              name="search"
+              type="text" 
+              placeholder="Search..."
+              className="w-full bg-surface-container-low border border-white/10 rounded-full pl-9 pr-3 py-1.5 text-sm text-white focus:outline-none focus:border-white transition-colors"
+            />
+          </form>
           
           <button 
             onClick={() => navigate('/cart')}
@@ -78,7 +90,7 @@ const Navbar = ({ onOpenGetStarted }) => {
           >
             shopping_cart
             {cartCount > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 bg-white text-background text-[10px] font-black rounded-full h-4 w-4 flex items-center justify-center animate-in zoom-in duration-200">
+              <span className="absolute -top-1.5 -right-1.5 bg-white text-background text-[10px] font-black rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center animate-in zoom-in duration-200">
                 {cartCount}
               </span>
             )}

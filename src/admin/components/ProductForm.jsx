@@ -7,6 +7,7 @@ export default function ProductForm({ product = null, onSubmit, onCancel, isLoad
     price: '',
     category: 'laptops',
     isConfigurable: false,
+    description: '',
     imageUrl: ''
   });
   const [errors, setErrors] = useState({});
@@ -19,6 +20,7 @@ export default function ProductForm({ product = null, onSubmit, onCancel, isLoad
         price: product.price || '',
         category: product.category || 'laptops',
         isConfigurable: product.isConfigurable || false,
+        description: product.description || '',
         imageUrl: product.imageUrl || ''
       });
     }
@@ -144,6 +146,22 @@ export default function ProductForm({ product = null, onSubmit, onCancel, isLoad
               ))}
             </select>
             {errors.category && <p className="text-error text-sm mt-1">{errors.category}</p>}
+          </div>
+
+          {/* Description */}
+          <div>
+            <label className="block text-sm font-medium text-on-surface mb-2">
+              Product Description
+            </label>
+            <textarea
+              name="description"
+              value={formData.description}
+              onChange={handleChange}
+              placeholder="Enter product details..."
+              rows={4}
+              disabled={isLoading}
+              className="w-full px-4 py-3 bg-surface-container-lowest border border-outline-variant rounded-lg text-on-surface placeholder-on-surface-variant focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary disabled:opacity-50 resize-y"
+            />
           </div>
 
           {/* Image URL */}

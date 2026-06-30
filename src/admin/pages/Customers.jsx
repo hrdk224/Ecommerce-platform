@@ -368,11 +368,11 @@ function CustomerDetailsModal({ customer, onClose }) {
                     </div>
                     <div className="text-right">
                       <p className="font-bold text-on-surface">${(order.total || 0).toLocaleString('en-US', { maximumFractionDigits: 2 })}</p>
-                      <span className={`text-xs font-semibold px-3 py-1 rounded-full ${
-                        order.status === 'Delivered' ? 'bg-green-500/20 text-green-700' :
-                        order.status === 'Shipped' ? 'bg-blue-500/20 text-blue-700' :
-                        order.status === 'Processing' ? 'bg-yellow-500/20 text-yellow-700' :
-                        'bg-red-500/20 text-red-700'
+                      <span className={`text-xs font-bold px-3 py-1 rounded-full ${
+                        order.status === 'Delivered' ? 'bg-teal-500/10 text-teal-200 border border-teal-500/20' :
+                        order.status === 'Shipped' ? 'bg-blue-500/10 text-blue-200 border border-blue-500/20' :
+                        order.status === 'Processing' ? 'bg-indigo-500/10 text-indigo-200 border border-indigo-500/20' :
+                        'bg-slate-500/10 text-slate-200 border border-slate-500/20'
                       }`}>
                         {order.status}
                       </span>

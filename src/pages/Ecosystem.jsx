@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { PRODUCTS } from '../data/products';
 import Button from '../components/ui/Button';
@@ -45,7 +46,7 @@ const Ecosystem = () => {
 
       {/* Header */}
       <div className="max-w-3xl mb-16 space-y-4">
-        <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest bg-white/5 px-3 py-1 rounded-full border border-white/5">
+        <span className="inline-block mb-4 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest bg-white/5 px-3 py-1 rounded-full border border-white/5">
           Modular Ecosystem
         </span>
         <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight">
@@ -60,13 +61,17 @@ const Ecosystem = () => {
         {ECOSYSTEM_PRODUCTS.map((product) => (
           <BentoCard key={product.id} className="bg-surface-container-high/60 flex flex-col justify-between h-full border border-white/5 group">
             <div>
-              <div className="w-full aspect-video overflow-hidden border-b border-white/5 bg-surface-container-low relative">
+              <Link to={`/product/${product.id}`} className="w-full aspect-video overflow-hidden border-b border-white/5 bg-surface-container-low relative block group/img">
                 <img 
                   src={product.imageUrl} 
                   alt={product.name} 
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-103"
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover/img:scale-105"
                 />
-              </div>
+                {/* Quick View Overlay */}
+                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/img:opacity-100 flex items-center justify-center transition-opacity duration-300">
+                  <span className="material-symbols-outlined text-white text-4xl font-light">visibility</span>
+                </div>
+              </Link>
               <div className="p-8 space-y-3">
                 <div className="flex justify-between items-baseline gap-2">
                   <h3 className="text-base font-bold text-white tracking-tight leading-snug">{product.name}</h3>

@@ -244,9 +244,12 @@ export default function Products() {
                   <p className="text-xs text-on-surface-variant uppercase tracking-wider mb-1">
                     {product.category}
                   </p>
-                  <h3 className="font-bold text-on-surface mb-2 line-clamp-2">
+                  <h3 className="font-bold text-on-surface mb-1 line-clamp-2">
                     {product.name}
                   </h3>
+                  <p className="text-sm text-on-surface-variant mb-4 line-clamp-2">
+                    {product.description || 'No description provided.'}
+                  </p>
 
                   <div className="flex items-center justify-between mb-4">
                     <p className="text-2xl font-bold text-primary">${(parseFloat(product.price) || 0).toFixed(2)}</p>
