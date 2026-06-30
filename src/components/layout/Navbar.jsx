@@ -106,7 +106,7 @@ const Navbar = ({ onOpenGetStarted }) => {
           {/* Mobile menu trigger */}
           <button 
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden material-symbols-outlined text-on-surface-variant hover:text-white transition-colors cursor-pointer"
+            className="block md:!hidden lg:!hidden xl:!hidden material-symbols-outlined text-on-surface-variant hover:text-white transition-colors cursor-pointer"
           >
             {mobileMenuOpen ? 'close' : 'menu'}
           </button>

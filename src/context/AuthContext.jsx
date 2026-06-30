@@ -81,15 +81,15 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const updateAddress = (address) => {
+  const updateAddress = (address, phone) => {
     if (!user) {
       setError('User not logged in');
       return { success: false, error: 'User not logged in' };
     }
-    const updatedUser = { ...user, shippingAddress: address };
+    const updatedUser = { ...user, shippingAddress: address, phone };
     setUser(updatedUser);
     // Persist to the account store so it survives logout and shows in the admin panel.
-    authController.updateAccount(user.email, { shippingAddress: address });
+    authController.updateAccount(user.email, { shippingAddress: address, phone });
     return { success: true };
   };
 

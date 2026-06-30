@@ -14,54 +14,7 @@ const Footer = () => {
             performance, and the professional ecosystem.
           </p>
         </div>
-        <div className="flex flex-wrap gap-x-12 gap-y-6">
-          <div className="flex flex-col gap-4">
-            <span className="font-label-sm text-primary tracking-widest uppercase">
-              Company
-            </span>
-            <Link
-              className="font-label-sm text-on-surface-variant hover:text-primary transition-colors"
-              to="/shop"
-            >
-              Shop Catalog
-            </Link>
-            <a
-              className="font-label-sm text-on-surface-variant hover:text-primary transition-colors"
-              href="#"
-            >
-              Privacy Policy
-            </a>
-            <a
-              className="font-label-sm text-on-surface-variant hover:text-primary transition-colors"
-              href="#"
-            >
-              Terms of Service
-            </a>
-          </div>
-          <div className="flex flex-col gap-4">
-            <span className="font-label-sm text-primary tracking-widest uppercase">
-              Resources
-            </span>
-            <Link
-              className="font-label-sm text-on-surface-variant hover:text-primary transition-colors"
-              to="/ecosystem"
-            >
-              Modular Ecosystem
-            </Link>
-            <a
-              className="font-label-sm text-on-surface-variant hover:text-primary transition-colors"
-              href="#"
-            >
-              Hardware Warranty
-            </a>
-            <a
-              className="font-label-sm text-on-surface-variant hover:text-primary transition-colors"
-              href="#"
-            >
-              Support
-            </a>
-          </div>
-        </div>
+
       </div>
       <div className="max-w-container-max mx-auto px-margin-desktop mt-16 pt-8 border-t border-outline-variant/30">
         <p className="font-label-sm text-label-sm text-on-surface-variant opacity-80 uppercase tracking-widest">

@@ -14,7 +14,8 @@ const GetStartedModal = ({ isOpen, onClose, initialStep = 1 }) => {
     street: '',
     city: '',
     state: '',
-    zipCode: ''
+    zipCode: '',
+    phone: ''
   });
   const [error, setError] = useState('');
 
@@ -65,12 +66,12 @@ const GetStartedModal = ({ isOpen, onClose, initialStep = 1 }) => {
 
   const handleCompleteProfile = (e) => {
     e.preventDefault();
-    const { street, city, state, zipCode } = addressData;
-    if (!street || !city || !state || !zipCode) {
-      setError('Please fill in all address fields');
+    const { street, city, state, zipCode, phone } = addressData;
+    if (!street || !city || !state || !zipCode || !phone) {
+      setError('Please fill in all address and contact fields');
       return;
     }
-    updateAddress({ street, city, state, zipCode });
+    updateAddress({ street, city, state, zipCode }, phone);
     onClose();
   };
 
@@ -241,6 +242,17 @@ const GetStartedModal = ({ isOpen, onClose, initialStep = 1 }) => {
             )}
 
             <form onSubmit={handleCompleteProfile} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-2">Mobile Number</label>
+                <input 
+                  type="text" 
+                  value={addressData.phone}
+                  onChange={(e) => setAddressData({...addressData, phone: e.target.value})}
+                  placeholder="+1 (555) 000-0000"
+                  className="w-full bg-surface-container-low border border-white/10 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:border-white transition-colors"
+                />
+              </div>
+
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-2">Street Address</label>
                 <input 

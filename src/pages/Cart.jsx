@@ -50,10 +50,7 @@ const Cart = () => {
       
       {/* Page Title */}
       <header className="mb-16 text-center">
-        <h1 className="font-headline-md text-headline-md uppercase tracking-[0.2em] font-light text-white">Shopping Bag</h1>
-        <p className="font-label-sm text-on-surface-variant mt-2 uppercase tracking-widest">
-          {cartItems.length} {cartItems.length === 1 ? 'Item' : 'Items'} — Estimated Shipping: 2-3 Days
-        </p>
+        <h1 className="font-headline-md text-3xl md:text-5xl uppercase tracking-[0.2em] font-light text-white">Shopping Bag</h1>
       </header>
 
       {cartItems.length === 0 ? (
@@ -83,6 +80,7 @@ const Cart = () => {
                       <button 
                         onClick={() => removeFromCart(item.id)}
                         className="opacity-0 group-hover:opacity-100 text-on-surface-variant hover:text-error transition-all cursor-pointer"
+                        title="Remove Item"
                       >
                         <span className="material-symbols-outlined">delete</span>
                       </button>
@@ -123,12 +121,6 @@ const Cart = () => {
                         <span className="material-symbols-outlined text-sm">add</span>
                       </button>
                     </div>
-                    <button 
-                      onClick={() => removeFromCart(item.id)}
-                      className="font-label-sm text-on-surface-variant underline hover:text-primary transition-colors cursor-pointer"
-                    >
-                      REMOVE
-                    </button>
                   </div>
                 </div>
               </div>
@@ -176,10 +168,6 @@ const Cart = () => {
               >
                 {isPlacingOrder ? 'Placing Order…' : 'Secure Checkout'}
               </button>
-              <div className="mt-6 flex items-center justify-center gap-4 opacity-40">
-                <span className="material-symbols-outlined text-sm text-white">verified_user</span>
-                <p className="text-[10px] uppercase tracking-widest text-white">AES-256 Bit Encryption</p>
-              </div>
             </div>
           </aside>
 

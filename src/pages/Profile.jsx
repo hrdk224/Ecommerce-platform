@@ -16,6 +16,7 @@ const Profile = () => {
   const [activeTab, setActiveTab] = useState('overview');
   const [orders, setOrders] = useState([]);
   const [ordersLoading, setOrdersLoading] = useState(true);
+  const [expandedOrderId, setExpandedOrderId] = useState(null);
 
   useEffect(() => {
     if (!user) {
@@ -74,7 +75,7 @@ const Profile = () => {
               </div>
               <div>
                 <p className="text-xs text-on-surface-variant uppercase tracking-widest mb-1">Phone Number</p>
-                <p className="text-base text-white">{user.phone || '+1 (555) 000-0000'}</p>
+                <p className="text-base text-white">{user.phone || 'Not provided'}</p>
               </div>
             </div>
           </div>
@@ -92,10 +93,31 @@ const Profile = () => {
               {user.shippingAddress ? (
                 <div className="bg-surface-container-low border border-outline-variant/30 rounded-xl p-6">
                   <p className="font-semibold text-white mb-2">Primary Shipping</p>
-                  <p className="text-sm text-on-surface-variant leading-relaxed mb-4">
-                    {user.name}<br />
-                    {formatAddress(user.shippingAddress)}
-                  </p>
+                  <div className="text-sm text-on-surface-variant leading-relaxed mb-4">
+                    <p className="text-white font-medium">{user.name}</p>
+                    {typeof user.shippingAddress === 'string' ? (
+                      <p className="mt-1">{user.shippingAddress}</p>
+                    ) : (
+                      <div className="grid grid-cols-2 gap-x-4 gap-y-3 mt-3">
+                        <div>
+                          <p className="text-[10px] uppercase tracking-widest opacity-60 mb-0.5">Street Address</p>
+                          <p className="text-white">{user.shippingAddress.street}</p>
+                        </div>
+                        <div>
+                          <p className="text-[10px] uppercase tracking-widest opacity-60 mb-0.5">City</p>
+                          <p className="text-white">{user.shippingAddress.city}</p>
+                        </div>
+                        <div>
+                          <p className="text-[10px] uppercase tracking-widest opacity-60 mb-0.5">State</p>
+                          <p className="text-white">{user.shippingAddress.state}</p>
+                        </div>
+                        <div>
+                          <p className="text-[10px] uppercase tracking-widest opacity-60 mb-0.5">ZIP Code</p>
+                          <p className="text-white">{user.shippingAddress.zipCode}</p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                   <div className="flex gap-4">
                     <button onClick={handleEditAddress} className="text-xs text-primary uppercase tracking-widest hover:underline cursor-pointer">Edit</button>
                   </div>
@@ -135,16 +157,46 @@ const Profile = () => {
                   </thead>
                   <tbody className="text-sm">
                     {orders.map((order) => (
-                      <tr key={order.id} className="border-b border-outline-variant/10 hover:bg-surface-container-low/50 transition-colors">
-                        <td className="py-4 font-medium text-white">{order.id}</td>
-                        <td className="py-4 text-on-surface-variant">{order.date}</td>
-                        <td className="py-4">
-                          <span className="bg-surface-container-highest text-white px-3 py-1 rounded-full text-xs uppercase tracking-wider">
-                            {order.status}
-                          </span>
-                        </td>
-                        <td className="py-4 text-right font-medium text-white">${order.total.toFixed(2)}</td>
-                      </tr>
+                      <React.Fragment key={order.id}>
+                        <tr 
+                          onClick={() => setExpandedOrderId(expandedOrderId === order.id ? null : order.id)}
+                          className="border-b border-outline-variant/10 hover:bg-surface-container-low/50 transition-colors cursor-pointer"
+                        >
+                          <td className="py-4 font-medium text-white flex items-center gap-2">
+                            <span className="material-symbols-outlined text-sm text-on-surface-variant">
+                              {expandedOrderId === order.id ? 'expand_less' : 'expand_more'}
+                            </span>
+                            {order.id}
+                          </td>
+                          <td className="py-4 text-on-surface-variant">{order.date}</td>
+                          <td className="py-4">
+                            <span className="bg-surface-container-highest text-white px-3 py-1 rounded-full text-xs uppercase tracking-wider">
+                              {order.status}
+                            </span>
+                          </td>
+                          <td className="py-4 text-right font-medium text-white">${order.total.toFixed(2)}</td>
+                        </tr>
+                        {expandedOrderId === order.id && (
+                          <tr className="bg-surface-container-highest/10 border-b border-outline-variant/10">
+                            <td colSpan="4" className="py-6 px-4 md:px-10">
+                              <div className="space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
+                                <h4 className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">Order Items</h4>
+                                <div className="space-y-3">
+                                  {order.items.map((item, idx) => (
+                                    <div key={idx} className="flex justify-between items-center text-sm pb-2 border-b border-outline-variant/5 last:border-0 last:pb-0">
+                                      <span className="text-white font-medium">
+                                        {item.name} 
+                                        <span className="text-on-surface-variant font-normal ml-2 text-xs">x {item.quantity}</span>
+                                      </span>
+                                      <span className="font-semibold text-white">${(item.price * item.quantity).toFixed(2)}</span>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                      </React.Fragment>
                     ))}
                   </tbody>
                 </table>
